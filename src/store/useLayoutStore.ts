@@ -62,7 +62,7 @@ function loadApiKey(): string {
   }
 }
 
-export const useLayoutStore = create<LayoutState>()((set, get) => ({
+export const useLayoutStore = create<LayoutState>()((set) => ({
   thLevel: 18,
   buildings: [],
   selectedBuilding: null,
