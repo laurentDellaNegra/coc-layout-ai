@@ -1,5 +1,5 @@
-import { getBuildingsForTH, type BuildingDef } from '@/model/buildings'
-import { GRID_SIZE } from '@/utils/constants'
+import { getBuildingsForTH, type BuildingDef } from '../model/buildings'
+import { GRID_SIZE } from '../utils/constants'
 
 export function buildSystemPrompt(thLevel: number): string {
   const buildings = getBuildingsForTH(thLevel)
