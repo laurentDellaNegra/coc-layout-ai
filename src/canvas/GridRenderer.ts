@@ -10,9 +10,12 @@ export function createGrid(): Graphics {
   g.rect(0, 0, totalSize, totalSize)
   g.fill(GRID_BG_COLOR)
 
+  // Major = every 5 cells + first and last border (0 and 44)
+  const isMajor = (i: number) => i % 5 === 0 || i === GRID_SIZE
+
   // Draw minor lines first
   for (let i = 0; i <= GRID_SIZE; i++) {
-    if (i % 5 === 0) continue
+    if (isMajor(i)) continue
     const pos = i * CELL_SIZE
     g.moveTo(pos, 0)
     g.lineTo(pos, totalSize)
@@ -21,9 +24,9 @@ export function createGrid(): Graphics {
   }
   g.stroke({ color: GRID_LINE_COLOR, width: 0.5, alpha: 0.3 })
 
-  // Draw major lines on top (every 5 cells)
+  // Draw major lines on top (every 5 cells + borders)
   for (let i = 0; i <= GRID_SIZE; i++) {
-    if (i % 5 !== 0) continue
+    if (!isMajor(i)) continue
     const pos = i * CELL_SIZE
     g.moveTo(pos, 0)
     g.lineTo(pos, totalSize)
