@@ -35,5 +35,11 @@ export function createGrid(): Graphics {
   }
   g.stroke({ color: GRID_LINE_COLOR_MAJOR, width: 1.5, alpha: 0.7 })
 
+  // Center crosshair dot (grid center = 22,22)
+  const cx = (GRID_SIZE / 2) * CELL_SIZE
+  const cy = (GRID_SIZE / 2) * CELL_SIZE
+  g.circle(cx, cy, 3)
+  g.fill({ color: 0xffffff, alpha: 0.6 })
+
   return g
 }
