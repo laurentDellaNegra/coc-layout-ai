@@ -22,11 +22,17 @@ export default function App() {
   const hoveredCell = useLayoutStore((s) => s.hoveredCell)
   const selectBuilding = useLayoutStore((s) => s.selectBuilding)
 
-  // Auto-open settings if no API key on first load
+  // Auto-open settings if no API key on first load (check server too)
   useEffect(() => {
-    if (!apiKey) {
-      setSettingsOpen(true)
-    }
+    if (apiKey) return
+    fetch('/api/status')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.hasServerKey) {
+          setSettingsOpen(true)
+        }
+      })
+      .catch(() => setSettingsOpen(true))
   }, [])
 
   async function handleGenerate(prompt: string) {
