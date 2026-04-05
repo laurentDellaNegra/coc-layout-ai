@@ -2,12 +2,14 @@ import type { Viewport } from 'pixi-viewport'
 import type { FederatedPointerEvent } from 'pixi.js'
 import { CELL_SIZE, GRID_SIZE } from '@/utils/constants'
 import { useLayoutStore } from '@/store/useLayoutStore'
-import { getBuildingDef } from '@/model/buildings'
+import { getBuildingDef, BuildingType } from '@/model/buildings'
 import { isOverlapping, isWithinBounds } from '@/model/validation'
 import type { PlacedBuilding } from '@/model/layout'
 
 export function setupInteractions(viewport: Viewport): () => void {
   let dragTarget: { id: string; offsetX: number; offsetY: number } | null = null
+  let painting = false // wall painting mode
+  let erasing = false  // right-click drag erase mode
 
   function worldToGrid(worldX: number, worldY: number): { gx: number; gy: number } {
     return {
@@ -16,16 +18,38 @@ export function setupInteractions(viewport: Viewport): () => void {
     }
   }
 
+  function isWallSelected(): boolean {
+    return useLayoutStore.getState().selectedBuilding === BuildingType.Wall
+  }
+
+  function tryPlaceWall(gx: number, gy: number) {
+    const store = useLayoutStore.getState()
+    if (store.selectedBuilding !== BuildingType.Wall) return
+    const snapX = Math.max(0, Math.min(gx, GRID_SIZE - 1))
+    const snapY = Math.max(0, Math.min(gy, GRID_SIZE - 1))
+    // Only place if no building already occupies this cell
+    const occupied = findBuildingAt(snapX, snapY, store.buildings)
+    if (!occupied) {
+      store.placeBuilding(BuildingType.Wall, snapX, snapY)
+    }
+  }
+
+  function tryEraseAt(gx: number, gy: number) {
+    const store = useLayoutStore.getState()
+    const hit = findBuildingAt(gx, gy, store.buildings)
+    if (hit) {
+      store.removeBuilding(hit.id)
+    }
+  }
+
   function onPointerDown(e: FederatedPointerEvent) {
     if (e.button === 2) {
-      // Right-click: remove building
+      // Right-click: remove building (and start erase drag)
       const world = viewport.toWorld(e.global)
       const { gx, gy } = worldToGrid(world.x, world.y)
-      const store = useLayoutStore.getState()
-      const hit = findBuildingAt(gx, gy, store.buildings)
-      if (hit) {
-        store.removeBuilding(hit.id)
-      }
+      tryEraseAt(gx, gy)
+      erasing = true
+      viewport.plugins.pause('drag')
       return
     }
 
@@ -41,22 +65,24 @@ export function setupInteractions(viewport: Viewport): () => void {
       const snapX = Math.max(0, Math.min(gx, GRID_SIZE - def.width))
       const snapY = Math.max(0, Math.min(gy, GRID_SIZE - def.height))
       store.placeBuilding(store.selectedBuilding, snapX, snapY)
+
+      // Start wall painting mode on drag
+      if (isWallSelected()) {
+        painting = true
+        viewport.plugins.pause('drag')
+      }
       return
     }
 
     // Otherwise try to start dragging an existing building
     const hit = findBuildingAt(gx, gy, store.buildings)
     if (hit) {
-      const def = getBuildingDef(hit.type)
       dragTarget = {
         id: hit.id,
         offsetX: gx - hit.x,
         offsetY: gy - hit.y,
       }
-      // Pause viewport dragging while moving a building
       viewport.plugins.pause('drag')
-      // Prevent default to stop event propagation
-      void def
     }
   }
 
@@ -69,6 +95,18 @@ export function setupInteractions(viewport: Viewport): () => void {
       useLayoutStore.getState().setHoveredCell({ x: gx, y: gy })
     } else {
       useLayoutStore.getState().setHoveredCell(null)
+    }
+
+    // Wall painting: continuously place walls while dragging
+    if (painting && isWallSelected()) {
+      tryPlaceWall(gx, gy)
+      return
+    }
+
+    // Erase painting: continuously remove while right-dragging
+    if (erasing) {
+      tryEraseAt(gx, gy)
+      return
     }
 
     if (!dragTarget) return
@@ -96,6 +134,14 @@ export function setupInteractions(viewport: Viewport): () => void {
   function onPointerUp() {
     if (dragTarget) {
       dragTarget = null
+      viewport.plugins.resume('drag')
+    }
+    if (painting) {
+      painting = false
+      viewport.plugins.resume('drag')
+    }
+    if (erasing) {
+      erasing = false
       viewport.plugins.resume('drag')
     }
   }
