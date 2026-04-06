@@ -21,7 +21,11 @@ const CATEGORY_ORDER = [
   BuildingCategory.Other,
 ]
 
-export default function Sidebar() {
+interface Props {
+  onBuildingSelected?: () => void
+}
+
+export default function Sidebar({ onBuildingSelected }: Props = {}) {
   const thLevel = useLayoutStore((s) => s.thLevel)
   const [openCategories, setOpenCategories] = useState<Set<BuildingCategory>>(
     new Set(CATEGORY_ORDER),
@@ -39,7 +43,7 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="w-56 bg-gray-800 border-r border-gray-700 flex flex-col h-full overflow-hidden">
+    <div className="w-64 md:w-56 bg-gray-800 border-r border-gray-700 flex flex-col h-full overflow-hidden">
       <THSelector />
       <div className="flex-1 overflow-y-auto">
         {CATEGORY_ORDER.map((cat) => {
@@ -60,7 +64,7 @@ export default function Sidebar() {
               {isOpen && (
                 <div className="px-1 pb-1">
                   {buildings.map((b) => (
-                    <BuildingCard key={b.type} type={b.type} />
+                    <BuildingCard key={b.type} type={b.type} onSelected={onBuildingSelected} />
                   ))}
                 </div>
               )}

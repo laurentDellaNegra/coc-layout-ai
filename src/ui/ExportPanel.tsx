@@ -1,6 +1,6 @@
 import { X, Copy, Download, Upload } from 'lucide-react'
 import { useLayoutStore } from '@/store/useLayoutStore'
-import { exportAsJSON, exportDeeplink, importFromJSON } from '@/export/deeplink'
+import { exportAsJSON, exportDeeplink, exportSupercellJSON, importFromJSON } from '@/export/deeplink'
 import { useRef } from 'react'
 
 interface Props {
@@ -62,7 +62,7 @@ export default function ExportPanel({ open, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 rounded-lg shadow-xl w-80 p-4">
+      <div className="bg-gray-800 rounded-lg shadow-xl w-[calc(100%-2rem)] max-w-80 mx-4 p-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-gray-200">Export / Import</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
@@ -86,7 +86,32 @@ export default function ExportPanel({ open, onClose }: Props) {
             onClick={handleCopyLink}
             className="flex items-center gap-2 w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-gray-200"
           >
-            <Copy size={14} /> Copy Deeplink
+            <Copy size={14} /> Copy Share Link
+          </button>
+          <hr className="border-gray-700" />
+          <p className="text-xs text-gray-500 px-1">Supercell Format</p>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(exportSupercellJSON(layout))
+              setError('Supercell JSON copied!')
+            }}
+            className="flex items-center gap-2 w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-gray-200"
+          >
+            <Copy size={14} /> Copy Village JSON
+          </button>
+          <button
+            onClick={() => {
+              const blob = new Blob([exportSupercellJSON(layout)], { type: 'application/json' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = `village-th${thLevel}.json`
+              a.click()
+              URL.revokeObjectURL(url)
+            }}
+            className="flex items-center gap-2 w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-gray-200"
+          >
+            <Download size={14} /> Download Village JSON
           </button>
           <hr className="border-gray-700" />
           <button

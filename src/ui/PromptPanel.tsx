@@ -24,14 +24,14 @@ export default function PromptPanel({ onGenerate }: Props) {
   }
 
   return (
-    <div className="bg-gray-800 border-t border-gray-700 px-4 py-3">
+    <div className="bg-gray-800 border-t border-gray-700 px-2 md:px-4 py-2 md:py-3">
       <form onSubmit={handleSubmit} className="flex gap-2">
         <input
           type="text"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="Describe your base layout..."
-          className="flex-1 bg-gray-700 text-gray-100 rounded px-3 py-2 text-sm
+          className="flex-1 min-w-0 bg-gray-700 text-gray-100 rounded px-3 py-2 text-sm
             placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           disabled={loading}
         />
@@ -39,13 +39,13 @@ export default function PromptPanel({ onGenerate }: Props) {
           type="submit"
           disabled={!prompt.trim() || loading}
           className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-600
-            text-white rounded px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed"
+            text-white rounded px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed shrink-0"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-          Generate
+          <span className="hidden sm:inline">Generate</span>
         </button>
       </form>
-      <div className="flex gap-1.5 mt-2 flex-wrap">
+      <div className="hidden sm:flex gap-1.5 mt-2 flex-wrap">
         {EXAMPLE_PROMPTS.map((ex) => (
           <button
             key={ex}

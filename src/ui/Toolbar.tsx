@@ -7,13 +7,17 @@ import {
   Upload,
   Download,
   Settings,
+  Menu,
+  X,
 } from 'lucide-react'
 
 interface Props {
   onExportOpen: () => void
+  onToggleSidebar: () => void
+  sidebarOpen: boolean
 }
 
-export default function Toolbar({ onExportOpen }: Props) {
+export default function Toolbar({ onExportOpen, onToggleSidebar, sidebarOpen }: Props) {
   const undo = useLayoutStore((s) => s.undo)
   const redo = useLayoutStore((s) => s.redo)
   const clearLayout = useLayoutStore((s) => s.clearLayout)
@@ -48,8 +52,11 @@ export default function Toolbar({ onExportOpen }: Props) {
     'p-1.5 rounded hover:bg-gray-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed'
 
   return (
-    <div className="flex items-center gap-1 px-3 py-1.5 bg-gray-800 border-b border-gray-700">
-      <span className="text-sm font-semibold text-gray-300 mr-2">CoC Layout AI</span>
+    <div className="flex items-center gap-1 px-2 md:px-3 py-1.5 bg-gray-800 border-b border-gray-700">
+      <button onClick={onToggleSidebar} className={`${btn} md:hidden`} title="Toggle sidebar">
+        {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
+      </button>
+      <span className="text-sm font-semibold text-gray-300 mr-2 hidden sm:inline">CoC Layout AI</span>
       <div className="flex-1" />
       <button onClick={undo} disabled={historyIndex <= 0} className={btn} title="Undo (Ctrl+Z)">
         <Undo2 size={16} />

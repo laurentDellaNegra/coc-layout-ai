@@ -4,9 +4,10 @@ import { CATEGORY_HEX } from '@/utils/colors'
 
 interface Props {
   type: BuildingType
+  onSelected?: () => void
 }
 
-export default function BuildingCard({ type }: Props) {
+export default function BuildingCard({ type, onSelected }: Props) {
   const def = getBuildingDef(type)
   const selectedBuilding = useLayoutStore((s) => s.selectedBuilding)
   const selectBuilding = useLayoutStore((s) => s.selectBuilding)
@@ -20,7 +21,10 @@ export default function BuildingCard({ type }: Props) {
 
   return (
     <button
-      onClick={() => selectBuilding(isSelected ? null : type)}
+      onClick={() => {
+        selectBuilding(isSelected ? null : type)
+        if (!isSelected) onSelected?.()
+      }}
       disabled={isMaxed}
       className={`
         flex items-center gap-2 w-full px-2 py-1.5 rounded text-left text-sm

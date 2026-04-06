@@ -36,7 +36,7 @@ export default function SettingsModal() {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 rounded-lg shadow-xl w-96 p-4">
+      <div className="bg-gray-800 rounded-lg shadow-xl w-[calc(100%-2rem)] max-w-96 mx-4 p-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-gray-200">Settings</h3>
           <button
